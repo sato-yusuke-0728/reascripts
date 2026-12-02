@@ -1,6 +1,6 @@
 -- @description Progression Audition - コード進行試聴ツール
--- @version 1.3.0
--- @changelog v1.3.0: 転調・借用系を7種追加（全161種） / v1.2.0: ボイシング機能を追加 / v1.1.1: 作成するMIDIアイテムのループソースをOFFに変更 / v1.1.0: 154種に増量、Spaceで再生/停止トグル対応
+-- @version 1.4.0
+-- @changelog v1.4.0: コードごとの長さ（緩急）に対応＋緩急パターン15種を追加（全176種） / v1.3.0: 転調・借用系を7種追加 / v1.2.0: ボイシング機能を追加 / v1.1.1: 作成するMIDIアイテムのループソースをOFFに変更 / v1.1.0: 154種に増量、Spaceで再生/停止トグル対応
 -- 大量のコード進行例を、キー/カテゴリ/雰囲気/用途で絞り込んで次々試聴できるツール。
 -- 試聴は「選択中トラック」にMIDIアイテムを書き出してループ再生する方式。
 -- 気に入った進行は「残す」でそのまま制作に使える。
@@ -65,7 +65,7 @@ local function buildChords(prog, keyType, rootPc)
     local notes = {}
     for j, iv in ipairs(ivs) do notes[j] = rn + iv end
     local names = useFlatNames(rootPc, isMinor, off) and NAMES_FLAT or NAMES_SHARP
-    out[i] = { name = names[pc + 1] .. suf, notes = notes, bass = rn - 12 }
+    out[i] = { name = names[pc + 1] .. suf, notes = notes, bass = rn - 12, w = ch[4] or 1 }
   end
   return out
 end
@@ -118,7 +118,7 @@ local function applyVoicing(chords, mode)
       local n = copyNotes(c.notes)
       table.sort(n)
       if #n >= 3 then n[2] = n[2] + 12 table.sort(n) end
-      out[i] = { name = c.name, notes = n, bass = c.bass }
+      out[i] = { name = c.name, notes = n, bass = c.bass, w = c.w }
     end
   elseif mode == "drop2" then
     for i, c in ipairs(chords) do
@@ -127,19 +127,19 @@ local function applyVoicing(chords, mode)
       if #n >= 4 then n[#n - 1] = n[#n - 1] - 12
       elseif #n == 3 then n[3] = n[3] - 12 end
       table.sort(n)
-      out[i] = { name = c.name, notes = n, bass = c.bass }
+      out[i] = { name = c.name, notes = n, bass = c.bass, w = c.w }
     end
   elseif mode == "smooth" then
     local prev = nil
     for i, c in ipairs(chords) do
       local n
       if prev then n = smoothVoicing(prev, c.notes) else n = copyNotes(c.notes) end
-      out[i] = { name = c.name, notes = n, bass = c.bass }
+      out[i] = { name = c.name, notes = n, bass = c.bass, w = c.w }
       prev = n
     end
   else
     for i, c in ipairs(chords) do
-      out[i] = { name = c.name, notes = copyNotes(c.notes), bass = c.bass }
+      out[i] = { name = c.name, notes = copyNotes(c.notes), bass = c.bass, w = c.w }
     end
   end
   return out
@@ -157,6 +157,7 @@ local function runSelfTest()
           for _, c in ipairs(chords) do
             assert(c.name and #c.name >= 1, "empty chord name: " .. prog.name)
             assert(c.bass >= 21, "bass too low: " .. prog.name)
+            assert(not c.w or (c.w >= 0.5 and c.w <= 4), "bad weight: " .. prog.name)
             for _, n in ipairs(c.notes) do
               assert(n >= 21 and n <= 108, "note out of range: " .. prog.name)
             end
@@ -245,7 +246,9 @@ local function buildItem(prog, itemName)
   local mode = VOICINGS[S.voicingIdx]
   local chords = applyVoicing(buildChords(prog, S.keyType, S.rootPc), mode)
   local beatsPerChord = BEATS_OPTIONS[S.beatsIdx]
-  local totalBeats = beatsPerChord * #chords
+  local totalUnits = 0
+  for _, c in ipairs(chords) do totalUnits = totalUnits + (c.w or 1) end
+  local totalBeats = beatsPerChord * totalUnits
   local tr = getTargetTrack()
   local startTime = r.GetCursorPosition()
   local _, _, _, fullbeats = r.TimeMap2_timeToBeats(0, startTime)
@@ -254,9 +257,11 @@ local function buildItem(prog, itemName)
   if not item then return nil end
   local take = r.GetActiveTake(item)
   r.GetSetMediaItemTakeInfo_String(take, "P_NAME", itemName, true)
+  local acc = 0
   for i, c in ipairs(chords) do
-    local cs = r.TimeMap2_beatsToTime(0, fullbeats + (i - 1) * beatsPerChord)
-    local ce = r.TimeMap2_beatsToTime(0, fullbeats + i * beatsPerChord) - 0.03
+    local w = c.w or 1
+    local cs = r.TimeMap2_beatsToTime(0, fullbeats + acc * beatsPerChord)
+    local ce = r.TimeMap2_beatsToTime(0, fullbeats + (acc + w) * beatsPerChord) - 0.03
     local sPPQ = r.MIDI_GetPPQPosFromProjTime(take, cs)
     local ePPQ = r.MIDI_GetPPQPosFromProjTime(take, ce)
     if S.withBass then
@@ -270,7 +275,7 @@ local function buildItem(prog, itemName)
         table.sort(notes)
       end
       for j, n in ipairs(notes) do
-        local ns = r.TimeMap2_beatsToTime(0, fullbeats + (i - 1) * beatsPerChord + (j - 1) * 0.25)
+        local ns = r.TimeMap2_beatsToTime(0, fullbeats + acc * beatsPerChord + (j - 1) * 0.25)
         local nsPPQ = r.MIDI_GetPPQPosFromProjTime(take, ns)
         r.MIDI_InsertNote(take, false, false, nsPPQ, ePPQ, 0, n, 96, true)
       end
@@ -279,6 +284,7 @@ local function buildItem(prog, itemName)
         r.MIDI_InsertNote(take, false, false, sPPQ, ePPQ, 0, n, 96, true)
       end
     end
+    acc = acc + w
   end
   r.MIDI_Sort(take)
   r.SetMediaItemInfo_Value(item, "B_LOOPSRC", 0) -- アイテム自体はループさせない（引き延ばしても繰り返さない）

@@ -1,6 +1,6 @@
 -- @description Progression Audition - コード進行試聴ツール
--- @version 1.3.0
--- @changelog v1.3.0: 転調・借用系を7種追加（全161種） / v1.2.0: ボイシング機能を追加 / v1.1.1: 作成するMIDIアイテムのループソースをOFFに変更 / v1.1.0: 154種に増量、Spaceで再生/停止トグル対応
+-- @version 1.4.0
+-- @changelog v1.4.0: コードごとの長さ（緩急）に対応＋緩急パターン15種を追加（全176種） / v1.3.0: 転調・借用系を7種追加 / v1.2.0: ボイシング機能を追加 / v1.1.1: 作成するMIDIアイテムのループソースをOFFに変更 / v1.1.0: 154種に増量、Spaceで再生/停止トグル対応
 -- 大量のコード進行例を、キー/カテゴリ/雰囲気/用途で絞り込んで次々試聴できるツール。
 -- 試聴は「選択中トラック」にMIDIアイテムを書き出してループ再生する方式。
 -- 気に入った進行は「残す」でそのまま制作に使える。
@@ -171,6 +171,21 @@ local PROGRESSIONS = {
   { name = "ネアポリタン終止", cat = "劇伴・壮大", mood = {"壮大","緊張感"}, use = {"サビ前","アウトロ"}, desc = "♭II△7→V7→I。同主調からの借用で劇的に解決する終止形", major = {{1,"△7",-1},{4,"7"},{0,"△7"}}, minor = {{1,"△7",-1},{4,"7"},{0,"m△7"}} },
   { name = "裏コード解決", cat = "ジャズ・フュージョン", mood = {"クール"}, use = {"間奏","アウトロ"}, desc = "V7の代わりに♭II7（トライトーン代理）を使って半音下行で解決", major = {{1,"m7"},{1,"7",-1},{0,"△7"}}, minor = {{1,"ø7"},{1,"7",-1},{0,"m△7"}} },
   { name = "二次ドミナント・ドミノ", cat = "ジャズ・フュージョン", mood = {"明るい","クール"}, use = {"間奏","Aメロ"}, desc = "III7→VI7→II7→V7とドミナントが連鎖する、垢抜けた定番チェーン", major = {{0,""},{2,"7"},{5,"7"},{1,"7"},{4,"7"}} },
+  { name = "ドライブ・ターンアラウンド", cat = "ジャズ・フュージョン", mood = {"クール","明るい"}, use = {"間奏","アウトロ"}, desc = "1小節→半小節×2→1小節と畳みかけるターンアラウンド", major = {{0,"△7"},{5,"m7",0,0.5},{1,"m7",0,0.5},{4,"7"},{0,"△7"}}, minor = {{0,"m7"},{5,"",0,0.5},{6,"",0,0.5},{4,"7"},{0,"m7"}} },
+  { name = "サビ前ドライブ", cat = "J-POP・アニソン", mood = {"疾走感","力強い"}, use = {"サビ前"}, desc = "後半を半小節刻みにしてサビへ加速するドライブ進行", major = {{0,""},{4,""},{1,"m7",0,0.5},{4,"7",0,0.5},{2,"7",0,0.5},{5,"7",0,0.5}}, minor = {{0,"m"},{4,"7"},{3,"m",0,0.5},{4,"7",0,0.5},{5,"",0,0.5},{6,"",0,0.5}} },
+  { name = "王道ロングトーン", cat = "定番・王道", mood = {"壮大","切ない"}, use = {"サビ"}, desc = "IVを2小節聴かせてからV→iiiを半小節で畳みかける王道変形", major = {{3,"",0,2},{4,"",0,0.5},{2,"m",0,0.5},{5,"m"}}, minor = {{5,"",0,2},{6,"",0,0.5},{4,"m",0,0.5},{0,"m"}} },
+  { name = "ロングトーン・ドライブ", cat = "音ゲー映え", mood = {"ダーク","疾走感"}, use = {"サビ","ループ全体"}, desc = "トニックを2小節溜めてから半小節で駆け上がる", major = {{0,"",0,2},{3,"",0,0.5},{4,"",0,0.5},{5,"m"}}, minor = {{0,"m",0,2},{5,"",0,0.5},{6,"",0,0.5},{4,""}} },
+  { name = "カノン緩急", cat = "バラード・感動", mood = {"ノスタルジック","壮大"}, use = {"Aメロ","サビ"}, desc = "カノン進行の頭を2小節に伸ばし、終わりを半小節で畳む変形", major = {{0,"",0,2},{4,""},{5,"m"},{2,"m"},{3,""},{0,"",0,0.5},{3,"",0,0.5},{4,""}} },
+  { name = "ドリフト・ロング", cat = "浮遊・ドリーミー", mood = {"浮遊感","甘い"}, use = {"イントロ","Aメロ"}, desc = "2小節のロングトーンを混ぜた浮遊感のある8小節", major = {{0,"△7",0,2},{2,"m7"},{3,"△7"},{5,"m7",0,2},{1,"m7"},{4,"9"}}, minor = {{0,"m7",0,2},{2,""},{5,""},{3,"m7",0,2},{4,"7"},{0,"m7"}} },
+  { name = "ストンプ・ロック", cat = "ロック", mood = {"力強い"}, use = {"ループ全体","サビ"}, desc = "半小節の刻みが入るストンプ系パワーコード進行", major = {{0,"5"},{0,"5",0,0.5},{6,"5",-1,0.5},{3,"5"},{0,"5"}}, minor = {{0,"5"},{0,"5",0,0.5},{6,"5",0,0.5},{3,"5"},{0,"5"}} },
+  { name = "ロング・ターンアラウンド", cat = "ジャズ・フュージョン", mood = {"クール","ノスタルジック"}, use = {"間奏","Aメロ"}, desc = "8小節のジャズ・ターンアラウンド。頭は長く、中盤に半小節の畳みかけ", major = {{0,"△7",0,2},{5,"m7"},{1,"m7",0,0.5},{4,"7",0,0.5},{2,"m7"},{5,"7"},{1,"m7"},{4,"7"}} },
+  { name = "劇伴クレッシェンド", cat = "劇伴・壮大", mood = {"壮大","緊張感"}, use = {"サビ","間奏"}, desc = "ロングトーンから半小節刻みへ、だんだん密度が上がる劇伴型", major = {{0,"",0,2},{5,"m",0,2},{4,""},{2,"m"},{1,"m",0,0.5},{4,"7",0,0.5},{0,""}}, minor = {{0,"m",0,2},{5,"",0,2},{2,""},{6,""},{3,"m",0,0.5},{4,"",0,0.5},{0,"m"}} },
+  { name = "ビルドアップ", cat = "EDM・ダンス", mood = {"疾走感","力強い"}, use = {"サビ前","間奏"}, desc = "長いコードから半小節刻みへ加速するEDMのビルド型", major = {{0,"",0,2},{4,"",0,2},{5,"m"},{3,""},{3,"",0,0.5},{4,"",0,0.5},{0,""}}, minor = {{0,"m",0,2},{6,"",0,2},{5,""},{6,""},{5,"",0,0.5},{6,"",0,0.5},{0,"m"}} },
+  { name = "旅立ちの緩急", cat = "ファンタジー・RPG", mood = {"壮大","神秘的"}, use = {"イントロ","サビ"}, desc = "広々したロングトーンと半小節の解決で旅立ちを描く8小節", major = {{0,"",0,2},{4,""},{5,"m"},{3,"",0,2},{1,"m7",0,0.5},{4,"7",0,0.5},{0,""}}, minor = {{0,"m",0,2},{4,"7"},{5,""},{3,"m",0,2},{6,"",0,0.5},{4,"7",0,0.5},{0,"m"}} },
+  { name = "セカンダリー・ドライブ", cat = "J-POP・アニソン", mood = {"明るい","疾走感"}, use = {"Aメロ","間奏"}, desc = "二次ドミナントを半小節で畳みかけるドライブ進行", major = {{0,""},{2,"7",0,0.5},{5,"m7",0,0.5},{1,"7"},{4,"7"}} },
+  { name = "ブレス・バラード", cat = "バラード・感動", mood = {"切ない","甘い"}, use = {"Aメロ","サビ"}, desc = "2小節の呼吸で聴かせるバラード。メジャー側は借用iv入り", major = {{0,"△7",0,2},{5,"m7",0,2},{3,"△7"},{3,"m7"},{0,"△7",0,2}}, minor = {{0,"m7",0,2},{5,"△7",0,2},{6,"△7"},{4,"7"},{0,"m7",0,2}} },
+  { name = "ダーク・パルス", cat = "ダーク・緊張感", mood = {"ダーク","緊張感"}, use = {"ループ全体","間奏"}, desc = "半小節のパルスと♭IIの不穏さで刻むダークなループ", major = {{0,"",0,0.5},{0,"",0,0.5},{1,"",-1},{0,"",0,0.5},{0,"",0,0.5},{4,""}}, minor = {{0,"m",0,0.5},{0,"m",0,0.5},{1,"",-1},{0,"m",0,0.5},{0,"m",0,0.5},{4,""}} },
+  { name = "ドリアン・ドリフト", cat = "モード系", mood = {"浮遊感","クール"}, use = {"ループ全体"}, desc = "ドリアンのロングトーンと半小節の揺れ（8小節）", minor = {{0,"m7",0,2},{3,"7",0,2},{0,"m7"},{6,"7"},{3,"7",0,0.5},{4,"7",0,0.5},{0,"m7"}} },
 }
 local CATS = {"定番・王道","J-POP・アニソン","EDM・ダンス","ロック","ジャズ・フュージョン","ブルース・ファンク","バラード・感動","ダーク・緊張感","浮遊・ドリーミー","劇伴・壮大","モード系","ファンタジー・RPG","音ゲー映え"}
 local MOODS = {"明るい","切ない","壮大","疾走感","浮遊感","ダーク","緊張感","ノスタルジック","クール","甘い","力強い","神秘的"}
@@ -232,7 +247,7 @@ local function buildChords(prog, keyType, rootPc)
     local notes = {}
     for j, iv in ipairs(ivs) do notes[j] = rn + iv end
     local names = useFlatNames(rootPc, isMinor, off) and NAMES_FLAT or NAMES_SHARP
-    out[i] = { name = names[pc + 1] .. suf, notes = notes, bass = rn - 12 }
+    out[i] = { name = names[pc + 1] .. suf, notes = notes, bass = rn - 12, w = ch[4] or 1 }
   end
   return out
 end
@@ -285,7 +300,7 @@ local function applyVoicing(chords, mode)
       local n = copyNotes(c.notes)
       table.sort(n)
       if #n >= 3 then n[2] = n[2] + 12 table.sort(n) end
-      out[i] = { name = c.name, notes = n, bass = c.bass }
+      out[i] = { name = c.name, notes = n, bass = c.bass, w = c.w }
     end
   elseif mode == "drop2" then
     for i, c in ipairs(chords) do
@@ -294,19 +309,19 @@ local function applyVoicing(chords, mode)
       if #n >= 4 then n[#n - 1] = n[#n - 1] - 12
       elseif #n == 3 then n[3] = n[3] - 12 end
       table.sort(n)
-      out[i] = { name = c.name, notes = n, bass = c.bass }
+      out[i] = { name = c.name, notes = n, bass = c.bass, w = c.w }
     end
   elseif mode == "smooth" then
     local prev = nil
     for i, c in ipairs(chords) do
       local n
       if prev then n = smoothVoicing(prev, c.notes) else n = copyNotes(c.notes) end
-      out[i] = { name = c.name, notes = n, bass = c.bass }
+      out[i] = { name = c.name, notes = n, bass = c.bass, w = c.w }
       prev = n
     end
   else
     for i, c in ipairs(chords) do
-      out[i] = { name = c.name, notes = copyNotes(c.notes), bass = c.bass }
+      out[i] = { name = c.name, notes = copyNotes(c.notes), bass = c.bass, w = c.w }
     end
   end
   return out
@@ -324,6 +339,7 @@ local function runSelfTest()
           for _, c in ipairs(chords) do
             assert(c.name and #c.name >= 1, "empty chord name: " .. prog.name)
             assert(c.bass >= 21, "bass too low: " .. prog.name)
+            assert(not c.w or (c.w >= 0.5 and c.w <= 4), "bad weight: " .. prog.name)
             for _, n in ipairs(c.notes) do
               assert(n >= 21 and n <= 108, "note out of range: " .. prog.name)
             end
@@ -412,7 +428,9 @@ local function buildItem(prog, itemName)
   local mode = VOICINGS[S.voicingIdx]
   local chords = applyVoicing(buildChords(prog, S.keyType, S.rootPc), mode)
   local beatsPerChord = BEATS_OPTIONS[S.beatsIdx]
-  local totalBeats = beatsPerChord * #chords
+  local totalUnits = 0
+  for _, c in ipairs(chords) do totalUnits = totalUnits + (c.w or 1) end
+  local totalBeats = beatsPerChord * totalUnits
   local tr = getTargetTrack()
   local startTime = r.GetCursorPosition()
   local _, _, _, fullbeats = r.TimeMap2_timeToBeats(0, startTime)
@@ -421,9 +439,11 @@ local function buildItem(prog, itemName)
   if not item then return nil end
   local take = r.GetActiveTake(item)
   r.GetSetMediaItemTakeInfo_String(take, "P_NAME", itemName, true)
+  local acc = 0
   for i, c in ipairs(chords) do
-    local cs = r.TimeMap2_beatsToTime(0, fullbeats + (i - 1) * beatsPerChord)
-    local ce = r.TimeMap2_beatsToTime(0, fullbeats + i * beatsPerChord) - 0.03
+    local w = c.w or 1
+    local cs = r.TimeMap2_beatsToTime(0, fullbeats + acc * beatsPerChord)
+    local ce = r.TimeMap2_beatsToTime(0, fullbeats + (acc + w) * beatsPerChord) - 0.03
     local sPPQ = r.MIDI_GetPPQPosFromProjTime(take, cs)
     local ePPQ = r.MIDI_GetPPQPosFromProjTime(take, ce)
     if S.withBass then
@@ -437,7 +457,7 @@ local function buildItem(prog, itemName)
         table.sort(notes)
       end
       for j, n in ipairs(notes) do
-        local ns = r.TimeMap2_beatsToTime(0, fullbeats + (i - 1) * beatsPerChord + (j - 1) * 0.25)
+        local ns = r.TimeMap2_beatsToTime(0, fullbeats + acc * beatsPerChord + (j - 1) * 0.25)
         local nsPPQ = r.MIDI_GetPPQPosFromProjTime(take, ns)
         r.MIDI_InsertNote(take, false, false, nsPPQ, ePPQ, 0, n, 96, true)
       end
@@ -446,6 +466,7 @@ local function buildItem(prog, itemName)
         r.MIDI_InsertNote(take, false, false, sPPQ, ePPQ, 0, n, 96, true)
       end
     end
+    acc = acc + w
   end
   r.MIDI_Sort(take)
   r.SetMediaItemInfo_Value(item, "B_LOOPSRC", 0) -- アイテム自体はループさせない（引き延ばしても繰り返さない）

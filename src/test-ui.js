@@ -20,7 +20,7 @@ function reg(name, fn) {
 // ---- reaper stub ----
 lua.lua_newtable(L);
 const R = (name, fn) => reg(name, fn);
-R('GetExtState', () => { lua.lua_pushstring(L, to_luastring('')); return 1; });
+R('GetExtState', (L) => { const key = to_jsstring(lua.lua_tostring(L, 2)); lua.lua_pushstring(L, to_luastring(key === 'voicingIdx' ? '6' : '')); return 1; });
 R('SetExtState', () => 0);
 R('GetOS', () => { lua.lua_pushstring(L, to_luastring('Windows 10')); return 1; });
 R('GetSelectedTrack', () => { lua.lua_pushstring(L, to_luastring('track')); return 1; });

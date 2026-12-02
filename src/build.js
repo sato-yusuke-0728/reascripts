@@ -47,6 +47,8 @@ data.forEach((p, i) => {
       if (!(deg >= 0 && deg <= 6)) errors.push(`${tag}: ${type}[${ci}] degree ${deg}`);
       if (!(suf in SUFFIX)) errors.push(`${tag}: ${type}[${ci}] unknown suffix "${suf}"`);
       if (off < -2 || off > 2) errors.push(`${tag}: ${type}[${ci}] offset ${off}`);
+      const w = ch[3] === undefined ? 1 : ch[3];
+      if (!(w >= 0.5 && w <= 4 && (w * 2) % 1 === 0)) errors.push(`${tag}: ${type}[${ci}] weight ${w}`);
       // transpose check for all 12 roots
       for (let root = 0; root < 12; root++) {
         const pc = (((root + SCALE[type][deg] + off) % 12) + 12) % 12;
@@ -72,7 +74,8 @@ console.log('validation: ALL OK');
 function luaStr(s) { return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
 function luaChords(arr) {
   return '{' + arr.map(ch => {
-    const [d, s, o = 0] = ch;
+    const [d, s, o = 0, w = 1] = ch;
+    if (w !== 1) return `{${d},${luaStr(s)},${o},${w}}`;
     return o !== 0 ? `{${d},${luaStr(s)},${o}}` : `{${d},${luaStr(s)}}`;
   }).join(',') + '}';
 }
