@@ -1,6 +1,6 @@
 -- @description Progression Audition - コード進行試聴ツール
--- @version 1.1.0
--- @changelog v1.1.0: 154種に増量（ファンタジー・RPG／音ゲー映え／8小節もの追加）、Spaceで再生/停止トグル対応
+-- @version 1.2.0
+-- @changelog v1.2.0: ボイシング機能を追加（標準/スプレッド/ドロップ2/なめらか/アルペジオ） / v1.1.1: 作成するMIDIアイテムのループソースをOFFに変更 / v1.1.0: 154種に増量、Spaceで再生/停止トグル対応
 -- 大量のコード進行例を、キー/カテゴリ/雰囲気/用途で絞り込んで次々試聴できるツール。
 -- 試聴は「選択中トラック」にMIDIアイテムを書き出してループ再生する方式。
 -- 気に入った進行は「残す」でそのまま制作に使える。
@@ -75,6 +75,76 @@ local function contains(t, v)
   return false
 end
 
+-- ================= voicings =================
+local VOICINGS = {"standard", "spread", "drop2", "smooth", "arp_up", "arp_down"}
+local VOICING_LABELS = {"標準", "スプレッド", "ドロップ2", "なめらか", "アルペジオ↑", "アルペジオ↓"}
+
+local function copyNotes(notes)
+  local out = {}
+  for i, n in ipairs(notes) do out[i] = n end
+  return out
+end
+
+-- Voice leading: choose per-note octaves minimising movement from the previous chord.
+local function smoothVoicing(prev, base)
+  local n = #base
+  local best, bestCost = nil, math.huge
+  local offs = {}
+  local function gen(i)
+    if i > n then
+      local cand = {}
+      for j = 1, n do cand[j] = base[j] + offs[j] end
+      table.sort(cand)
+      for j = 2, n do if cand[j] <= cand[j - 1] then return end end
+      if cand[1] < 36 or cand[n] > 96 then return end
+      local cost = 8 * math.abs(n - #prev)
+      local m = math.min(n, #prev)
+      for j = 1, m do cost = cost + math.abs(cand[j] - prev[j]) end
+      if cost < bestCost then bestCost = cost best = cand end
+      return
+    end
+    for _, o in ipairs({-12, 0, 12}) do offs[i] = o gen(i + 1) end
+  end
+  gen(1)
+  return best or copyNotes(base)
+end
+
+-- Apply a voicing mode to a built chord list. Arp modes keep the same notes
+-- (they only change timing, handled in buildItem).
+local function applyVoicing(chords, mode)
+  local out = {}
+  if mode == "spread" then
+    for i, c in ipairs(chords) do
+      local n = copyNotes(c.notes)
+      table.sort(n)
+      if #n >= 3 then n[2] = n[2] + 12 table.sort(n) end
+      out[i] = { name = c.name, notes = n, bass = c.bass }
+    end
+  elseif mode == "drop2" then
+    for i, c in ipairs(chords) do
+      local n = copyNotes(c.notes)
+      table.sort(n)
+      if #n >= 4 then n[#n - 1] = n[#n - 1] - 12
+      elseif #n == 3 then n[3] = n[3] - 12 end
+      table.sort(n)
+      out[i] = { name = c.name, notes = n, bass = c.bass }
+    end
+  elseif mode == "smooth" then
+    local prev = nil
+    for i, c in ipairs(chords) do
+      local n
+      if prev then n = smoothVoicing(prev, c.notes) else n = copyNotes(c.notes) end
+      out[i] = { name = c.name, notes = n, bass = c.bass }
+      prev = n
+    end
+  else
+    for i, c in ipairs(chords) do
+      out[i] = { name = c.name, notes = copyNotes(c.notes), bass = c.bass }
+    end
+  end
+  return out
+end
+
 -- ================= self test (used by the build harness) =================
 local function runSelfTest()
   local total = 0
@@ -89,6 +159,16 @@ local function runSelfTest()
             assert(c.bass >= 21, "bass too low: " .. prog.name)
             for _, n in ipairs(c.notes) do
               assert(n >= 21 and n <= 108, "note out of range: " .. prog.name)
+            end
+          end
+          for _, mode in ipairs(VOICINGS) do
+            local v = applyVoicing(chords, mode)
+            assert(#v == #chords, "voicing count mismatch: " .. prog.name)
+            for ci, vc in ipairs(v) do
+              assert(#vc.notes == #chords[ci].notes, "voicing changed note count: " .. prog.name .. " " .. mode)
+              for _, n in ipairs(vc.notes) do
+                assert(n >= 21 and n <= 108, "voiced note out of range: " .. prog.name .. " " .. mode)
+              end
             end
           end
           total = total + 1
@@ -118,6 +198,7 @@ local S = {
   useIdx  = 0,
   cur     = 1,                                      -- index into filtered list
   beatsIdx = tonumber(loadSetting("beatsIdx", "2")) or 2, -- BEATS_OPTIONS index
+  voicingIdx = tonumber(loadSetting("voicingIdx", "1")) or 1, -- VOICINGS index
   withBass = loadSetting("withBass", "1") == "1",
 }
 local BEATS_OPTIONS = {2, 4, 8}
@@ -161,7 +242,8 @@ end
 -- Writes the progression as a MIDI item at the edit cursor on the target track.
 -- Returns item, startTime, endTime (or nil).
 local function buildItem(prog, itemName)
-  local chords = buildChords(prog, S.keyType, S.rootPc)
+  local mode = VOICINGS[S.voicingIdx]
+  local chords = applyVoicing(buildChords(prog, S.keyType, S.rootPc), mode)
   local beatsPerChord = BEATS_OPTIONS[S.beatsIdx]
   local totalBeats = beatsPerChord * #chords
   local tr = getTargetTrack()
@@ -180,12 +262,26 @@ local function buildItem(prog, itemName)
     if S.withBass then
       r.MIDI_InsertNote(take, false, false, sPPQ, ePPQ, 0, c.bass, 108, true)
     end
-    for _, n in ipairs(c.notes) do
-      r.MIDI_InsertNote(take, false, false, sPPQ, ePPQ, 0, n, 96, true)
+    if mode == "arp_up" or mode == "arp_down" then
+      local notes = copyNotes(c.notes)
+      if mode == "arp_down" then
+        table.sort(notes, function(a, b) return a > b end)
+      else
+        table.sort(notes)
+      end
+      for j, n in ipairs(notes) do
+        local ns = r.TimeMap2_beatsToTime(0, fullbeats + (i - 1) * beatsPerChord + (j - 1) * 0.25)
+        local nsPPQ = r.MIDI_GetPPQPosFromProjTime(take, ns)
+        r.MIDI_InsertNote(take, false, false, nsPPQ, ePPQ, 0, n, 96, true)
+      end
+    else
+      for _, n in ipairs(c.notes) do
+        r.MIDI_InsertNote(take, false, false, sPPQ, ePPQ, 0, n, 96, true)
+      end
     end
   end
   r.MIDI_Sort(take)
-  r.SetMediaItemInfo_Value(item, "B_LOOPSRC", 1)
+  r.SetMediaItemInfo_Value(item, "B_LOOPSRC", 0) -- アイテム自体はループさせない（引き延ばしても繰り返さない）
   r.UpdateItemInProject(item)
   return item, startTime, endTime
 end
@@ -487,9 +583,15 @@ local function frame()
     saveSetting("beatsIdx", S.beatsIdx)
   end
   local bassLabel = S.withBass and "ベース音: ON" or "ベース音: OFF"
-  if drawButton(x0 + 210, y, 150, 26, bassLabel) then
+  if drawButton(x0 + 200, y, 120, 26, bassLabel) then
     S.withBass = not S.withBass
     saveSetting("withBass", S.withBass and "1" or "0")
+  end
+  text("ボイシング", x0 + 336, y + 3, 1, COL.dim)
+  local newVoicing, voicingOpen = drawDropdown("voicing", x0 + 424, y, 164, VOICING_LABELS, S.voicingIdx - 1)
+  if newVoicing ~= S.voicingIdx - 1 then
+    S.voicingIdx = newVoicing + 1
+    saveSetting("voicingIdx", S.voicingIdx)
   end
   y = y + 40
 
@@ -521,6 +623,12 @@ local function frame()
     if v and v ~= S.beatsIdx - 1 then
       S.beatsIdx = v + 1
       saveSetting("beatsIdx", S.beatsIdx)
+    end
+  elseif voicingOpen then
+    local v = drawDropdownList("voicing", x0 + 424, y - 40, 164, VOICING_LABELS, S.voicingIdx - 1)
+    if v and v ~= S.voicingIdx - 1 then
+      S.voicingIdx = v + 1
+      saveSetting("voicingIdx", S.voicingIdx)
     end
   end
 
