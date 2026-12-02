@@ -6,11 +6,11 @@
         <description>154種のコード進行をキー/カテゴリ/雰囲気/用途で絞り込んで試聴できるReaScript。選択中トラックにMIDIアイテムを書き出してループ再生し、気に入った進行はそのまま残せる。</description>
       </metadata>
       <version name="1.1.1" time="2026-12-02T07:05:00Z">
-        <source main="main">ProgressionAudition.lua</source>
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ProgressionAudition.lua</source>
         <changelog>v1.1.1: 作成するMIDIアイテムのループソースをOFFに変更</changelog>
       </version>
       <version name="1.1.0" time="2026-12-02T07:00:00Z">
-        <source main="main">ProgressionAudition.lua</source>
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ProgressionAudition.lua</source>
         <changelog>v1.1.0: 154種に増量（ファンタジー・RPG／音ゲー映え／8小節もの追加）、Spaceで再生/停止トグル対応</changelog>
       </version>
     </reapack>
@@ -21,7 +21,7 @@
         <description>プロジェクト名、全長、BPM、サンプルレート、トラック数、アイテム数、マーカー／リージョン一覧などをコンソールに表示する。プロジェクトは変更しない。納品前の確認用。</description>
       </metadata>
       <version name="1.0.0" time="2026-12-02T07:00:00Z">
-        <source main="main">CheckProject.lua</source>
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/CheckProject.lua</source>
       </version>
     </reapack>
     <reapack name="SetLoopMarkersFromTimeSelection.lua" type="script" desc="Set Loop Markers From Time Selection - LOOP_START/LOOP_ENDマーカー設置">
@@ -29,7 +29,7 @@
         <description>時間選択の両端に LOOP_START / LOOP_END マーカーを置く。同名マーカーがあれば位置だけ更新。ゲーム用ループ曲のループ位置指定用。</description>
       </metadata>
       <version name="1.0.0" time="2026-12-02T07:00:00Z">
-        <source main="main">SetLoopMarkersFromTimeSelection.lua</source>
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/SetLoopMarkersFromTimeSelection.lua</source>
       </version>
     </reapack>
     <reapack name="RenameSelectedItemsByTrack.lua" type="script" desc="Rename Selected Items By Track - アイテム一括リネーム">
@@ -37,7 +37,7 @@
         <description>選択中のアイテム名を「トラック名_01、_02…」に一括リネームする。ステム整理用。</description>
       </metadata>
       <version name="1.0.0" time="2026-12-02T07:00:00Z">
-        <source main="main">RenameSelectedItemsByTrack.lua</source>
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/RenameSelectedItemsByTrack.lua</source>
       </version>
     </reapack>
   </category>
