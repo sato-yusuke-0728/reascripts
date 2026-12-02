@@ -46,7 +46,7 @@ data.forEach((p, i) => {
       const [deg, suf, off = 0] = ch;
       if (!(deg >= 0 && deg <= 6)) errors.push(`${tag}: ${type}[${ci}] degree ${deg}`);
       if (!(suf in SUFFIX)) errors.push(`${tag}: ${type}[${ci}] unknown suffix "${suf}"`);
-      if (off < -1 || off > 1) errors.push(`${tag}: ${type}[${ci}] offset ${off}`);
+      if (off < -2 || off > 2) errors.push(`${tag}: ${type}[${ci}] offset ${off}`);
       // transpose check for all 12 roots
       for (let root = 0; root < 12; root++) {
         const pc = (((root + SCALE[type][deg] + off) % 12) + 12) % 12;

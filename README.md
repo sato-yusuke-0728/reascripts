@@ -16,7 +16,7 @@ REAPER スクリプト置き場。ReaPack 対応なので、REAPER から直接�
 
 | スクリプト | 内容 |
 |---|---|
-| `ProgressionAudition.lua` | コード進行試聴ツール（154種の進行ライブラリ、カテゴリ/雰囲気/用途フィルター付き）。詳細は [docs/ProgressionAudition.md](docs/ProgressionAudition.md) |
+| `ProgressionAudition.lua` | コード進行試聴ツール（161種の進行ライブラリ、カテゴリ/雰囲気/用途フィルター付き）。詳細は [docs/ProgressionAudition.md](docs/ProgressionAudition.md) |
 | `CheckProject.lua` | プロジェクト名・全長・BPM・マーカー一覧などを表示（変更なし）。納品前の確認用 |
 | `SetLoopMarkersFromTimeSelection.lua` | 時間選択の両端に LOOP_START / LOOP_END マーカーを設置 |
 | `RenameSelectedItemsByTrack.lua` | 選択アイテムを「トラック名_01…」に一括リネーム。ステム整理用 |

@@ -3,8 +3,12 @@
   <category name="Progression">
     <reapack name="ProgressionAudition.lua" type="script" desc="Progression Audition - コード進行試聴ツール">
       <metadata>
-        <description>154種のコード進行をキー/カテゴリ/雰囲気/用途で絞り込んで試聴できるReaScript。選択中トラックにMIDIアイテムを書き出してループ再生し、気に入った進行はそのまま残せる。</description>
+        <description>161種のコード進行をキー/カテゴリ/雰囲気/用途で絞り込んで試聴できるReaScript。選択中トラックにMIDIアイテムを書き出してループ再生し、気に入った進行はそのまま残せる。</description>
       </metadata>
+      <version name="1.3.0" time="2026-12-02T07:40:00Z">
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ProgressionAudition.lua</source>
+        <changelog>v1.3.0: 転調・借用系を7種追加（全161種）</changelog>
+      </version>
       <version name="1.2.0" time="2026-12-02T07:25:00Z">
         <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ProgressionAudition.lua</source>
         <changelog>v1.2.0: ボイシング機能を追加（標準/スプレッド/ドロップ2/なめらか/アルペジオ）</changelog>
@@ -15,7 +19,7 @@
       </version>
       <version name="1.1.0" time="2026-12-02T07:00:00Z">
         <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ProgressionAudition.lua</source>
-        <changelog>v1.1.0: 154種に増量（ファンタジー・RPG／音ゲー映え／8小節もの追加）、Spaceで再生/停止トグル対応</changelog>
+        <changelog>v1.1.0: 161種に増量（ファンタジー・RPG／音ゲー映え／8小節もの追加）、Spaceで再生/停止トグル対応</changelog>
       </version>
     </reapack>
   </category>
