@@ -1,6 +1,6 @@
 -- @description Progression Audition - コード進行試聴ツール
--- @version 1.1.0
--- @changelog v1.1.0: 154種に増量（ファンタジー・RPG／音ゲー映え／8小節もの追加）、Spaceで再生/停止トグル対応
+-- @version 1.1.1
+-- @changelog v1.1.1: 作成するMIDIアイテムのループソースをOFFに変更 / v1.1.0: 154種に増量（ファンタジー・RPG／音ゲー映え／8小節もの追加）、Spaceで再生/停止トグル対応
 -- 大量のコード進行例を、キー/カテゴリ/雰囲気/用途で絞り込んで次々試聴できるツール。
 -- 試聴は「選択中トラック」にMIDIアイテムを書き出してループ再生する方式。
 -- 気に入った進行は「残す」でそのまま制作に使える。
@@ -345,7 +345,7 @@ local function buildItem(prog, itemName)
     end
   end
   r.MIDI_Sort(take)
-  r.SetMediaItemInfo_Value(item, "B_LOOPSRC", 1)
+  r.SetMediaItemInfo_Value(item, "B_LOOPSRC", 0) -- アイテム自体はループさせない（引き延ばしても繰り返さない）
   r.UpdateItemInProject(item)
   return item, startTime, endTime
 end
