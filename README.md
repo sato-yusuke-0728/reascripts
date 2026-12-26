@@ -20,6 +20,7 @@ REAPER スクリプト置き場。ReaPack 対応なので、REAPER から直接�
 | `CheckProject.lua` | プロジェクト名・全長・BPM・マーカー一覧などを表示（変更なし）。納品前の確認用 |
 | `SetLoopMarkersFromTimeSelection.lua` | 時間選択の両端に LOOP_START / LOOP_END マーカーを設置 |
 | `RenameSelectedItemsByTrack.lua` | 選択アイテムを「トラック名_01…」に一括リネーム。ステム整理用 |
+| `ComposerMemo.lua` | 作曲の自戒メモ。メモ帳感覚で開いて見返せて、編集ボタンでテキストエディタが開く |
 
 すべて REAPER 標準機能だけで動きます（SWS 等の拡張は不要）。
 
