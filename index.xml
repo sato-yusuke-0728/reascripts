@@ -56,6 +56,10 @@
       <metadata>
         <description>作曲で自戒しておきたいことを書いておくメモ帳。ボタンでOSのテキストエディタ（メモ帳）が開いて編集でき、保存すれば表示に自動反映される。1行追加ボタン付き。メモはComposerMemo.txtに保存される。</description>
       </metadata>
+      <version name="1.1.0" time="2026-12-26T13:57:00Z">
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ComposerMemo.lua</source>
+        <changelog>v1.1.0: プロジェクト単位のメモにも対応（タブ切り替え、保存先表示）</changelog>
+      </version>
       <version name="1.0.0" time="2026-12-26T13:50:00Z">
         <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ComposerMemo.lua</source>
       </version>

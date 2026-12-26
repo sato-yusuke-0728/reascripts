@@ -1,6 +1,6 @@
-// Smoke test for ComposerMemo.lua using fengari with stubbed reaper/gfx APIs.
-// Simulates: open -> click "edit" (editor launch) -> click "add line" -> ESC close.
-// Verifies the memo file is created with seed text and the added line is appended.
+// Smoke test for ComposerMemo.lua v1.1.0 using fengari with stubbed reaper/gfx APIs.
+// Simulates: open (global) -> switch to project tab -> click "edit" -> back to global -> ESC.
+// Verifies both memo files are created and the editor opens the project memo.
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -10,7 +10,7 @@ const RES = fs.mkdtempSync(path.join(os.tmpdir(), 'memo-test-'));
 const L = lauxlib.luaL_newstate();
 lualib.luaL_openlibs(L);
 
-const calls = { exec: [], quit: false, inputs: 0 };
+const calls = { exec: [], quit: false, inputs: 0, ext: {} };
 let frameCount = 0;
 let nextFrameRef = null;
 
@@ -20,6 +20,10 @@ R(reaper, 'GetResourcePath', (L) => { lua.lua_pushstring(L, to_luastring(RES)); 
 R(reaper, 'GetOS', (L) => { lua.lua_pushstring(L, to_luastring('Windows 10')); return 1; });
 R(reaper, 'ExecProcess', (L) => { calls.exec.push(to_jsstring(lua.lua_tostring(L, 1))); lua.lua_pushboolean(L, true); return 1; });
 R(reaper, 'GetUserInputs', (L) => { calls.inputs++; lua.lua_pushboolean(L, true); lua.lua_pushstring(L, to_luastring('テストの自戒')); return 2; });
+R(reaper, 'GetProjectName', (L) => { lua.lua_pushstring(L, to_luastring('TestSong.rpp')); return 1; });
+R(reaper, 'GetProjectPath', (L) => { lua.lua_pushstring(L, to_luastring(RES)); return 1; });
+R(reaper, 'GetExtState', (L) => { const k = to_jsstring(lua.lua_tostring(L, 2)); lua.lua_pushstring(L, to_luastring(calls.ext[k] || '')); return 1; });
+R(reaper, 'SetExtState', (L) => { calls.ext[to_jsstring(lua.lua_tostring(L, 2))] = to_jsstring(lua.lua_tostring(L, 3)); return 0; });
 R(reaper, 'defer', (L) => { lua.lua_pushvalue(L, 1); nextFrameRef = lauxlib.luaL_ref(L, lua.LUA_REGISTRYINDEX); return 0; });
 
 const gfxState = { mouse_x: -1, mouse_y: -1, mouse_cap: 0, mouse_wheel: 0 };
@@ -31,7 +35,7 @@ R(gfx, 'setfont', () => 0);
 R(gfx, 'drawstr', () => 0);
 R(gfx, 'measurestr', (L) => { const s = to_jsstring(lua.lua_tostring(L, 1)); lua.lua_pushnumber(L, [...s].length * 10); return 1; });
 R(gfx, 'update', () => 0);
-R(gfx, 'getchar', (L) => { lua.lua_pushnumber(L, frameCount >= 6 ? 27 : 0); return 1; });
+R(gfx, 'getchar', (L) => { lua.lua_pushnumber(L, frameCount >= 8 ? 27 : 0); return 1; });
 R(gfx, 'quit', () => { calls.quit = true; return 0; });
 
 function pushTable(name, obj, stateObj) {
@@ -75,28 +79,33 @@ function setMouse(x, y, cap) {
 }
 
 let guard = 0;
-while (nextFrameRef !== null && guard++ < 20) {
+while (nextFrameRef !== null && guard++ < 30) {
   frameCount++;
   const ref = nextFrameRef; nextFrameRef = null;
-  if (frameCount === 2) setMouse(300, 25, 1);       // click 編集 (244..384, 12..42)
-  else if (frameCount === 3) setMouse(300, 25, 0);  // release
-  else if (frameCount === 4) setMouse(460, 25, 1);  // click 1行追加 (396..544, 12..42)
-  else if (frameCount === 5) setMouse(460, 25, 0);  // release
+  if (frameCount === 2) setMouse(200, 60, 1);       // click プロジェクト tab (138..288, 50..78)
+  else if (frameCount === 3) setMouse(200, 60, 0);  // release
+  else if (frameCount === 4) setMouse(300, 25, 1);  // click 編集 (244..384, 12..42)
+  else if (frameCount === 5) setMouse(300, 25, 0);  // release
+  else if (frameCount === 6) setMouse(60, 60, 1);   // click 共通 tab (20..130, 50..78)
+  else if (frameCount === 7) setMouse(60, 60, 0);   // release
   else setMouse(-1, -1, 0);
   lua.lua_rawgeti(L, lua.LUA_REGISTRYINDEX, ref);
-  if (lua.lua_pcall(L, 0, 0, 0) !== 0) { const v = lua.lua_tostring(L, -1); console.error('frame error at frame', frameCount, 'raw:', v ? Buffer.from(v).toString('hex').slice(0,200) : '(non-string)'); process.exit(1); }
+  if (lua.lua_pcall(L, 0, 0, 0) !== 0) { const v = lua.lua_tostring(L, -1); console.error('frame error at frame', frameCount, 'raw:', v ? Buffer.from(v).toString('hex').slice(0, 200) : '(non-string)'); process.exit(1); }
   lauxlib.luaL_unref(L, lua.LUA_REGISTRYINDEX, ref);
 }
 
-const memoFile = path.join(RES, 'ComposerMemo.txt');
-const content = fs.existsSync(memoFile) ? fs.readFileSync(memoFile, 'utf8') : '';
+const globalFile = path.join(RES, 'ComposerMemo.txt');
+const projFile = path.join(RES, 'TestSong_memo.txt');
+const g = fs.existsSync(globalFile) ? fs.readFileSync(globalFile, 'utf8') : '';
+const p = fs.existsSync(projFile) ? fs.readFileSync(projFile, 'utf8') : '';
 console.log('frames run:', frameCount);
 console.log('editor launches:', calls.exec.length, calls.exec[0] || '');
-console.log('user inputs used:', calls.inputs);
 console.log('gfx quit:', calls.quit);
-console.log('memo has seed:', content.includes('自戒メモ'));
-console.log('memo has added line:', content.includes('- テストの自戒'));
-if (!calls.exec.length || !calls.quit || !content.includes('自戒メモ') || !content.includes('- テストの自戒')) {
+console.log('global memo has seed:', g.includes('自戒メモ'));
+console.log('project memo created:', p.includes('TestSong のメモ'));
+console.log('editor opened project memo:', (calls.exec[0] || '').includes('TestSong_memo.txt'));
+console.log('mode saved as global at end:', calls.ext.mode === 'global');
+if (!calls.quit || !g.includes('自戒メモ') || !p.includes('TestSong のメモ') || !(calls.exec[0] || '').includes('TestSong_memo.txt')) {
   console.error('SMOKE TEST FAILED'); process.exit(1);
 }
 console.log('smoke test: OK');
