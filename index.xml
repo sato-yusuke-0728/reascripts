@@ -3,8 +3,12 @@
   <category name="Progression">
     <reapack name="ProgressionAudition.lua" type="script" desc="Progression Audition - コード進行試聴ツール">
       <metadata>
-        <description>176種のコード進行をキー/カテゴリ/雰囲気/用途で絞り込んで試聴できるReaScript。選択中トラックにMIDIアイテムを書き出してループ再生し、気に入った進行はそのまま残せる。</description>
+        <description>182種のコード進行をキー/カテゴリ/雰囲気/用途で絞り込んで試聴できるReaScript。選択中トラックにMIDIアイテムを書き出してループ再生し、気に入った進行はそのまま残せる。</description>
       </metadata>
+      <version name="1.5.0" time="2027-01-01T01:12:00Z">
+        <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ProgressionAudition.lua</source>
+        <changelog>v1.5.0: 月次提案から6種追加（全182種）: バード・ブルース/8小節ブルース/ドミナント9thスタッブ/インセプション・ドリアン8小節/海賊ドリアン/アートコア・サイクル。検証上限を24スロットに拡張</changelog>
+      </version>
       <version name="1.4.0" time="2026-12-02T10:05:00Z">
         <source main="main">https://raw.githubusercontent.com/sato-yusuke-0728/reascripts/main/ProgressionAudition.lua</source>
         <changelog>v1.4.0: コードごとの長さ（緩急）に対応、緩急パターン15種を追加（全176種）</changelog>

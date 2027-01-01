@@ -39,8 +39,8 @@ data.forEach((p, i) => {
   for (const type of ['major', 'minor']) {
     const prog = p[type];
     if (!prog) continue;
-    if (!Array.isArray(prog) || prog.length < 2 || prog.length > 16)
-      errors.push(`${tag}: ${type} length ${prog && prog.length} out of 2..16`);
+    if (!Array.isArray(prog) || prog.length < 2 || prog.length > 24)
+      errors.push(`${tag}: ${type} length ${prog && prog.length} out of 2..24`);
     prog.forEach((ch, ci) => {
       chordCount++;
       const [deg, suf, off = 0] = ch;
